@@ -2,7 +2,7 @@
  * @license Quaternion.js v2.2.0 9/17/2025
  * https://raw.org/book/algebra/quaternions/
  *
- * Copyright (c) 2025, Robert Eisele (https://raw.org/)
+ * Copyright (c) 2026, Robert Eisele (https://raw.org/)
  * Licensed under the MIT license.
  **/
 
@@ -890,84 +890,68 @@ Quaternion.prototype = {
       return t >= 1 ? Math.PI / 2 : (t <= -1 ? -Math.PI / 2 : Math.asin(t));
     }
 
+    // Gimbal lock: with the second angle at +-90 deg, the first and third angle rotate around the same axis.
+    // Put the whole rotation into the first angle, c is the component of the first axis.
+    function gimbal(c, t) {
+      return [Math.atan2(2 * w * c, w * w - c * c), asin(t), 0];
+    }
+
     if (order === undefined || order === 'ZXY') {
+      const t = 2 * (yz + wx);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(z, t);
       return [
         -Math.atan2(2 * (xy - wz), 1 - 2 * (xx + zz)),
-        asin(2 * (yz + wx)),
+        asin(t),
         -Math.atan2(2 * (xz - wy), 1 - 2 * (xx + yy)),
       ];
     }
 
     if (order === 'XYZ' || order === 'RPY') {
+      const t = 2 * (xz + wy);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(x, t);
       return [
         -Math.atan2(2 * (yz - wx), 1 - 2 * (xx + yy)),
-        asin(2 * (xz + wy)),
+        asin(t),
         -Math.atan2(2 * (xy - wz), 1 - 2 * (yy + zz)),
       ];
     }
 
     if (order === 'YXZ') {
+      const t = 2 * (wx - yz);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(y, t);
       return [
         Math.atan2(2 * (xz + wy), 1 - 2 * (xx + yy)),
-        -asin(2 * (yz - wx)),
+        asin(t),
         Math.atan2(2 * (xy + wz), 1 - 2 * (xx + zz)),
       ];
     }
 
     if (order === 'ZYX' || order === 'YPR') {  // roll around X, pitch around Y, yaw around Z
-      /*
-      if (2 * (xz - wy) > .999) {
-        return [
-          2 * Math.atan2(x, w),
-          -Math.PI / 2,
-          0
-        ];
-      }
-
-      if (2 * (xz - wy) < -.999) {
-        return [
-          -2 * Math.atan2(x, w),
-          Math.PI / 2,
-          0
-        ];
-      }
-      */
+      const t = 2 * (wy - xz);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(z, t);
       return [
         Math.atan2(2 * (xy + wz), 1 - 2 * (yy + zz)), // Heading / Yaw
-        -asin(2 * (xz - wy)), // Attitude / Pitch
+        asin(t), // Attitude / Pitch
         Math.atan2(2 * (yz + wx), 1 - 2 * (xx + yy)), // Bank / Roll
       ];
     }
 
     if (order === 'YZX') {
-      /*
-      if (2 * (xy + wz) > .999) { // North pole
-        return [
-          2 * Math.atan2(x, w),
-          Math.PI / 2,
-          0
-        ];
-      }
-
-      if (2 * (xy + wz) < -.999) { // South pole
-        return [
-          -2 * Math.atan2(x, w),
-          -Math.PI / 2,
-          0
-        ];
-      }
-      */
+      const t = 2 * (xy + wz);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(y, t);
       return [
         -Math.atan2(2 * (xz - wy), 1 - 2 * (yy + zz)), // Heading
-        asin(2 * (xy + wz)), // Attitude
+        asin(t), // Attitude
         -Math.atan2(2 * (yz - wx), 1 - 2 * (xx + zz)), // Bank
       ];
     }
 
     if (order === 'XZY') {
+      const t = 2 * (wz - xy);
+      if (Math.abs(t) >= 1 - EPSILON) return gimbal(x, t);
       return [
         Math.atan2(2 * (yz + wx), 1 - 2 * (xx + zz)),
-        -asin(2 * (xy - wz)),
+        asin(t),
         Math.atan2(2 * (xz + wy), 1 - 2 * (yy + zz)),
       ];
     }
