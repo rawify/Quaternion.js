@@ -1016,6 +1016,23 @@ describe("Quaternions", function() {
 
   });
 
+  it("should work with fromEuler -> toEuler at gimbal lock", function() {
+
+    const deg = Math.PI / 180;
+
+    for (const order of ['ZXY', 'XYZ', 'YXZ', 'ZYX', 'YZX', 'XZY']) {
+      for (const pole of [90, -90]) {
+        for (const [a, c] of [[0, 0], [30, 40], [-120, 75], [170, -160]]) {
+
+          const r = Quaternion.fromEuler(a * deg, pole * deg, c * deg, order);
+          const s = Quaternion.fromEuler(...r.toEuler(order), order);
+
+          assert.matrixEqual(r.toMatrix(), s.toMatrix());
+        }
+      }
+    }
+  });
+
   it("should work with fromEuler -> toEuler ZXY", function() {
 
     let t = [
